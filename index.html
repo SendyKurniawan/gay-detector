@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainbow Gay Detector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+            padding: 40px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .title {
+            color: #2c3e50;
+            font-size: 3rem;
+            margin-bottom: 45px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-container {
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        
+        .wide-input {
+            width: 100%;
+            padding: 24px 28px;
+            font-size: 1.4rem;
+            border: 2px solid #e1e5eb;
+            border-radius: 14px;
+            background-color: #fff;
+            color: #333;
+            transition: all 0.3s ease;
+            outline: none;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .wide-input:focus {
+            border-color: #4a6ee0;
+            box-shadow: 0 5px 20px rgba(74, 110, 224, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .wide-input::placeholder {
+            color: #aaa;
+            font-weight: 300;
+        }
+        
+        .button-container {
+            margin-top: 30px;
+        }
+        
+        .submit-button {
+            padding: 20px 60px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(to right, #4a6ee0, #6a11cb);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(74, 110, 224, 0.3);
+            letter-spacing: 0.5px;
+        }
+        
+        .submit-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(74, 110, 224, 0.4);
+            background: linear-gradient(to right, #5a7ef0, #7a21db);
+        }
+        
+        .submit-button:active {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(74, 110, 224, 0.3);
+        }
+        
+        .submit-button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-container {
+            margin-top: 40px;
+            padding: 25px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #4a6ee0;
+            text-align: left;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-title {
+            color: #2c3e50;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .result-text {
+            color: #555;
+            font-size: 1.2rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        
+        .hint {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            font-style: italic;
+        }
+        
+        /* Popup Overlay Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .popup-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .popup-container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .popup-overlay.active .popup-container {
+            transform: scale(1);
+        }
+        
+        .popup-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .popup-message {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .popup-close {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(to right, #4a6ee0, #6a11cb);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(74, 110, 224, 0.3);
+        }
+        
+        .popup-close:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(74, 110, 224, 0.4);
+        }
+        
+        /* Confetti container */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 20px;
+            opacity: 0;
+        }
+        
+        /* Rainbow specific styles */
+        .rainbow-popup .popup-container {
+            background: white;
+            border: 5px solid transparent;
+            border-image: linear-gradient(to right, 
+                #ff0000, #ff9900, #ffff00, #00ff00, 
+                #0099ff, #6633ff, #ff00ff) 1;
+            animation: rainbowBorder 3s linear infinite;
+        }
+        
+        .rainbow-popup .popup-title {
+            background: linear-gradient(to right, 
+                #ff0000, #ff9900, #ffff00, #00ff00, 
+                #0099ff, #6633ff, #ff00ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbowText 3s linear infinite;
+            text-shadow: none;
+        }
+        
+        .rainbow-popup .popup-message {
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .rainbow-popup .popup-close {
+            background: linear-gradient(to right, 
+                #ff0000, #ff9900, #ffff00, #00ff00, 
+                #0099ff, #6633ff, #ff00ff);
+            background-size: 200% auto;
+            animation: rainbowButton 3s linear infinite;
+        }
+        
+        /* Straight specific styles */
+        .straight-popup .popup-container {
+            background: linear-gradient(135deg, #fff8f8 0%, #ffffff 100%);
+            border: 5px solid #0066cc;
+        }
+        
+        .straight-popup .popup-title {
+            color: #0066cc;
+            text-shadow: 2px 2px 0px rgba(0, 102, 204, 0.1);
+        }
+        
+        /* Rainbow Animations */
+        @keyframes rainbowText {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        
+        @keyframes rainbowBorder {
+            0% { border-image-source: linear-gradient(to right, 
+                #ff0000, #ff9900, #ffff00, #00ff00, 
+                #0099ff, #6633ff, #ff00ff); }
+            100% { border-image-source: linear-gradient(to left, 
+                #ff0000, #ff9900, #ffff00, #00ff00, 
+                #0099ff, #6633ff, #ff00ff); }
+        }
+        
+        @keyframes rainbowButton {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.4rem;
+            }
+            
+            .wide-input {
+                padding: 20px 22px;
+                font-size: 1.2rem;
+            }
+            
+            .container {
+                padding: 30px 25px;
+            }
+            
+            .submit-button {
+                padding: 18px 50px;
+                font-size: 1.2rem;
+            }
+            
+            .popup-container {
+                padding: 30px;
+            }
+            
+            .popup-title {
+                font-size: 2.8rem;
+            }
+            
+            .popup-message {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            body {
+                padding: 15px;
+            }
+            
+            .submit-button {
+                padding: 16px 40px;
+                font-size: 1.1rem;
+                width: 100%;
+            }
+            
+            .container {
+                padding: 25px 20px;
+            }
+            
+            .popup-title {
+                font-size: 2.2rem;
+            }
+            
+            .popup-message {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🌈 GAY DETECTOR 🌈</h1>
+        
+        <div class="input-container">
+            <input type="text" class="wide-input" id="textInput" placeholder="Enter a name or word to check...">
+        </div>
+        
+        <div class="button-container">
+            <button class="submit-button" id="submitButton">DETECT NOW!</button>
+        </div>
+        
+        <div class="result-container" id="resultContainer">
+            <div class="result-title">Checked Text:</div>
+            <div class="result-text" id="resultText"></div>
+        </div>
+        
+        <p class="hint">Enter any text and click the button to detect if it's GAY or STRAIGHT!</p>
+    </div>
+    
+    <!-- Popup Overlay -->
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup-container" id="popupContainer">
+            <h1 class="popup-title" id="popupTitle">ITS GAY!</h1>
+            <p class="popup-message" id="popupMessage">"Sample Text"</p>
+            <button class="popup-close" id="popupClose">CHECK AGAIN</button>
+        </div>
+    </div>
+    
+    <!-- Confetti Container -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+        // Get DOM elements
+        const textInput = document.getElementById('textInput');
+        const submitButton = document.getElementById('submitButton');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultText = document.getElementById('resultText');
+        const popupOverlay = document.getElementById('popupOverlay');
+        const popupContainer = document.getElementById('popupContainer');
+        const popupTitle = document.getElementById('popupTitle');
+        const popupMessage = document.getElementById('popupMessage');
+        const popupClose = document.getElementById('popupClose');
+        const confettiContainer = document.getElementById('confettiContainer');
+        
+        // Focus the input on page load
+        window.addEventListener('load', () => {
+            textInput.focus();
+        });
+        
+        // Enable/disable submit button based on input
+        textInput.addEventListener('input', function() {
+            submitButton.disabled = this.value.trim() === '';
+            
+            if (this.value.length > 0) {
+                this.style.backgroundColor = '#f9f9ff';
+            } else {
+                this.style.backgroundColor = '#fff';
+            }
+        });
+        
+        // Submit when Enter key is pressed in the input
+        textInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && this.value.trim() !== '') {
+                submitText();
+            }
+        });
+        
+        // Handle button click
+        submitButton.addEventListener('click', submitText);
+        
+        // Function to handle text submission
+        function submitText() {
+            const inputValue = textInput.value.trim();
+            
+            if (inputValue === '') {
+                alert('Please enter some text to detect!');
+                textInput.focus();
+                return;
+            }
+            
+            // Display the submitted text
+            resultText.textContent = inputValue;
+            resultContainer.style.display = 'block';
+            
+            // Disable button temporarily
+            submitButton.disabled = true;
+            submitButton.innerHTML = 'DETECTING...';
+            
+            // Random 50/50 gay or straight
+            const isGay = Math.random() > 0.5;
+            
+            // Show result after a short delay
+            setTimeout(() => {
+                showPopup(isGay, inputValue);
+                
+                // Reset button
+                submitButton.innerHTML = 'DETECT NOW!';
+                submitButton.disabled = false;
+                textInput.value = '';
+                textInput.style.backgroundColor = '#fff';
+                textInput.focus();
+            }, 1000);
+        }
+        
+        // Function to show popup with result
+        function showPopup(isGay, userText) {
+            // Set popup content based on result
+            if (isGay) {
+                popupTitle.textContent = "ITS GAY!";
+                popupMessage.textContent = `"${userText}"`;
+                popupOverlay.className = "popup-overlay rainbow-popup active";
+            } else {
+                popupTitle.textContent = "ITS STRAIGHT!";
+                popupMessage.textContent = `"${userText}"`;
+                popupOverlay.className = "popup-overlay straight-popup active";
+            }
+            
+            // Create confetti animation
+            createConfetti(isGay);
+        }
+        
+        // Function to create confetti animation
+        function createConfetti(isGay) {
+            // Clear previous confetti
+            confettiContainer.innerHTML = '';
+            
+            // Colors based on result
+            const colors = isGay 
+                ? ['#FF0000', '#FF9900', '#FFFF00', '#00FF00', '#0099FF', '#6633FF', '#FF00FF'] // Rainbow colors
+                : ['#0066CC', '#0088FF', '#3399FF', '#66AAFF', '#99BBFF']; // Blue shades
+            
+            // Create confetti pieces
+            const confettiCount = 200;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // Random position
+                confetti.style.left = Math.random() * 100 + 'vw';
+                
+                // Random color from appropriate palette
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Random size
+                const size = Math.random() * 10 + 5;
+                confetti.style.width = size + 'px';
+                confetti.style.height = size * 2 + 'px';
+                
+                // Random rotation
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                // Animation
+                const animationDuration = Math.random() * 3 + 2;
+                const animationDelay = Math.random() * 1;
+                
+                confetti.style.animation = `
+                    fall ${animationDuration}s ease-in ${animationDelay}s forwards,
+                    fadeOut ${animationDuration}s ease-in ${animationDelay}s forwards
+                `;
+                
+                // Add to container
+                confettiContainer.appendChild(confetti);
+            }
+            
+            // Create keyframes for animation if they don't exist
+            if (!document.getElementById('confettiKeyframes')) {
+                const style = document.createElement('style');
+                style.id = 'confettiKeyframes';
+                style.textContent = `
+                    @keyframes fall {
+                        0% {
+                            top: -50px;
+                            opacity: 1;
+                            transform: rotate(0deg);
+                        }
+                        100% {
+                            top: 100vh;
+                            opacity: 0;
+                            transform: rotate(${Math.random() * 720}deg);
+                        }
+                    }
+                    @keyframes fadeOut {
+                        0%, 70% { opacity: 1; }
+                        100% { opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+        
+        // Close popup when close button is clicked
+        popupClose.addEventListener('click', function() {
+            popupOverlay.classList.remove('active');
+            // Clear confetti
+            setTimeout(() => {
+                confettiContainer.innerHTML = '';
+            }, 500);
+        });
+        
+        // Close popup when clicking outside the popup
+        popupOverlay.addEventListener('click', function(e) {
+            if (e.target === popupOverlay) {
+                popupOverlay.classList.remove('active');
+                // Clear confetti
+                setTimeout(() => {
+                    confettiContainer.innerHTML = '';
+                }, 500);
+            }
+        });
+        
+        // Add animation to button on hover
+        submitButton.addEventListener('mouseenter', function() {
+            if (!this.disabled) {
+                this.style.transform = 'translateY(-4px)';
+            }
+        });
+        
+        submitButton.addEventListener('mouseleave', function() {
+            if (!this.disabled) {
+                this.style.transform = 'translateY(0)';
+            }
+        });
+    </script>
+</body>
+</html>
